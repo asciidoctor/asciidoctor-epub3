@@ -58,6 +58,18 @@ module Asciidoctor
       XML_ELEMENT_RX = %r{</?.+?>}.freeze
       TRAILING_PUNCT_RX = /[[:punct:]]$/.freeze
 
+      CJK_PROSE_LANG_RX = /\A(?:zh|ja)(?:-|\z)/i.freeze
+      CJK_PROSE_MARK_CHARS = '\p{M}ﾞﾟ'
+      CJK_PROSE_EDGE_RX = /[[\p{Han}\p{Hiragana}\p{Katakana}、。「」『』【】〔〕〈〉《》・ー，．！？；：（）［］｛｝｢｣､｡･ｰ]&&[^#{CJK_PROSE_MARK_CHARS}]]/u.freeze
+      CJK_SOFT_WRAP_RX = /(?<=#{CJK_PROSE_EDGE_RX})[#{CJK_PROSE_MARK_CHARS}]*\n(?=#{CJK_PROSE_EDGE_RX})/.freeze
+      MARKUP_OR_CJK_SOFT_WRAP_RX = Regexp.union(
+        %r{<!--.*?-->|<!\[CDATA\[.*?\]\]>|<\?.*?\?>|</?[a-zA-Z](?:[^<>"']|"[^"]*"|'[^']*')*>}m,
+        CJK_SOFT_WRAP_RX
+      ).freeze
+      XHTML_TAG_NAME_RX = %r{\A<(/)?((?:[\w.-]+:)?([\w.-]+))(?=[\s/>])}.freeze
+      CJK_VERBATIM_TAGS = %w[code kbd math pre ruby samp script style svg textarea].freeze
+      CJK_EXPLICIT_INLINE_RX = /\s(?:style|xml:space|(?:xml:)?lang)\s*=/i.freeze
+
       FROM_HTML_SPECIAL_CHARS_MAP = {
         '&lt;' => '<',
         '&gt;' => '>',
@@ -559,12 +571,10 @@ document.addEventListener('DOMContentLoaded', function(event, reader) {
                else
                  ''
                end
-        if role
-          node.set_option 'hardbreaks' if node.has_role? 'signature'
-          %(<p#{id_attr} class="#{role}">#{head}#{node.content}</p>)
-        else
-          %(<p#{id_attr}>#{head}#{node.content}</p>)
-        end
+        node.set_option 'hardbreaks' if role && (node.has_role? 'signature')
+        content = node.content
+        content = fold_cjk_soft_wraps content if (node.document.attr? 'ebook-cjk-soft-wraps') && (node.document.attr 'lang', '').match?(CJK_PROSE_LANG_RX)
+        %(<p#{id_attr}#{role ? %( class="#{role}") : ''}>#{head}#{content}</p>)
       end
 
       def convert_pass(node)
@@ -1768,6 +1778,32 @@ body > svg {
         sass_engine = Sass::Engine.new template, syntax: :scss, cache: false, load_paths: load_paths, style: :compressed
         sass_engine.render
       end
+
+      def fold_cjk_soft_wraps(content)
+        return content unless content.match? CJK_SOFT_WRAP_RX
+
+        # Work after inline substitutions so explicit breaks remain markup.
+        # Do not rewrite markup or text with explicit inline formatting or language.
+        verbatim = []
+        content.gsub MARKUP_OR_CJK_SOFT_WRAP_RX do |token|
+          if token.end_with? LF
+            # The match may include marks attached to the preceding CJK base.
+            verbatim.empty? ? (token.delete_suffix LF) : token
+          else
+            if (tag = XHTML_TAG_NAME_RX.match token)
+              name = tag[2].downcase
+              if tag[1]
+                verbatim.pop if verbatim.last == name
+              elsif !(token.end_with? '/>') && (!verbatim.empty? ||
+                  (CJK_VERBATIM_TAGS.include? tag[3].downcase) || token.match?(CJK_EXPLICIT_INLINE_RX))
+                verbatim << name
+              end
+            end
+            token
+          end
+        end
+      end
+      private :fold_cjk_soft_wraps
 
       def build_epubcheck_command
         unless @epubcheck_path.nil?

@@ -1,0 +1,84 @@
+= 繁體中文 EPUB 斷行
+:doctype: book
+:lang: zh-Hant
+
+== Chapter
+
+[#cjk]
+海邊的風
+刮過窗戶。
+
+[#punctuation]
+風來了
+，雨也來了。
+
+[#ascii]
+A breeze opens
+the window.
+
+[#mixed]
+海邊 Open
+Source 讀者。
+
+[#mixed-cjk-ascii]
+正在讀
+EPUB 的文字。
+
+[#space]
+海邊的風 刮過窗戶。
+
+[#fullwidth-space]
+海邊的風　
+刮過窗戶。
+
+[#explicit]
+海邊的風 +
+刮過窗戶。
+
+[#block-hardbreak,options=hardbreaks]
+海邊的風
+刮過窗戶。
+
+[#signature.signature]
+海邊的風
+刮過窗戶。
+
+[#emphasis]
+*海邊的風
+刮過窗戶。*
+
+[#cross-tag]
+*海邊的風*
+刮過窗戶。
+
+[#inline-code]
+`海邊的風
+刮過窗戶。`
+
+[#raw-attribute]
++++<em title="海邊的風
+刮過窗戶。">這是正文</em>+++
+
+[#raw-preserve]
++++<span xml:space="preserve"><span>前</span>漢字
+讀書</span>+++
+
+[#raw-korean]
++++<span lang="ko">漢字
+讀書</span>+++
+
+[#raw-white-space]
++++<span style="white-space: pre-wrap">漢字
+讀書</span>+++
+
+[listing]
+----
+海邊的風
+刮過窗戶。
+----
+
+[verse]
+____
+海邊的風
+刮過窗戶。
+____
