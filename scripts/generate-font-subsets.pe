@@ -5,6 +5,7 @@
 # $ ./generate-font-subsets.pe <target directory>
 #
 # By default, the target directory is "generated".
+# To reproduce just the shipped latin-ext assets from the bundled fonts, use rebuild-latin-ext-fonts.py.
 #
 # NOTE: Ignore "GID out of range" warnings; fontforge has to kick the tires a bit to flush out these dead references
 #
@@ -94,6 +95,12 @@ while (fi < num_copy_fonts)
       SelectMore(0u02b0,0u02ff)
       # Latin Ligatures (e.g., fi) (Noto Serif doesn't auto-detect them, so leave them off)
       #SelectMore(0ufb00,0ufb06)
+    endif
+    if (script == "latin-ext")
+      # Keep the currency signs in the released latin-ext faces.
+      SelectMore(0u20a0,0u20d0)
+      # Precomposed Vietnamese vowels with tone marks.
+      SelectMore(0u1ea0,0u1ef9)
     endif
     if (script == "latin-cyrillic" || script == "multilingual")
       # Cyrillic
