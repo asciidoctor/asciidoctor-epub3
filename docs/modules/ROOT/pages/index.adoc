@@ -193,6 +193,7 @@ The recommended practice is to identify the document by means of a string or num
 |scripts
 |Controls the font subsets that are selected based on the specified scripts (e.g., alphabets).
 (values: *latin*, latin-ext, latin-cyrillic or multilingual)
+Use `latin-ext` for Vietnamese body text and headings.
 
 |revdate
 |Populates the publication date (`<dc:date>`) in the package metadata.

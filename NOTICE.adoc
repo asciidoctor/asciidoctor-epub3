@@ -18,6 +18,8 @@ See the License for the specific language governing permissions and limitations 
 
 == Third-party licensed work
 
+The bundled `latin-ext` subsets of M+ and Noto Serif have been modified to include Vietnamese vowels with tone marks.
+
 M+ OUTLINE FONTS (M+ TESTFLIGHT 058)::
   The M+ OUTLINE FONTS are used for section titles, literal text and code annotation numbers and bundled in the EPUB3 archive.
   These fonts are free software and are designed and maintained by Coji Morishita.
